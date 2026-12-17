@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control del Sumobot · PionaraLABS</title>
+
+    <!-- Outfit es la fuente del logo. Avenir se usa desde el equipo (ver styles.css) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <main class="card">
+        <!-- Cinta de precaución -->
+        <div class="tape" aria-hidden="true"></div>
+
+        <header class="header">
+            <img class="logo logo--main" src="img/pionaralabs.svg" alt="PionaraLABS">
+            <h1>Control del Sumobot</h1>
+            <button id="present-btn" class="icon-btn" type="button" aria-pressed="false" aria-label="Modo presentación"
+                title="Modo presentación">
+                <i data-lucide="presentation"></i>
+            </button>
+        </header>
+
+        <!-- Luz virtual + estado de conexión -->
+        <section class="monitor" aria-label="Estado del sumobot">
+            <div id="led-virtual" class="led" data-state="off" aria-hidden="true"></div>
+            <div>
+                <p id="ble-status" class="status status--off" role="status" aria-live="polite">
+                    <i data-lucide="bluetooth-off"></i>
+                    <span id="ble-status-text">BLE desconectado</span>
+                </p>
+                <p id="last-cmd" class="last-cmd">Sin órdenes todavía</p>
+            </div>
+            <button id="ble-btn" class="btn btn--primary btn--sm" type="button" aria-label="Conectar BLE"
+                title="Conectar BLE">
+                <i data-lucide="bluetooth"></i><span>Conectar BLE</span>
+            </button>
+        </section>
+
+        <nav class="tabs" role="tablist">
+            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="control"><i
+                    data-lucide="gamepad-2"></i>Control</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="score"><i
+                    data-lucide="trophy"></i>Marcador</button>
+        </nav>
+
+        <!-- ===== Pestaña: Control ===== -->
+        <div id="tab-control" class="tabpanel">
+            <div class="seg" role="group" aria-label="Tipo de control">
+                <button type="button" class="seg__btn is-active" data-mode="pad" aria-pressed="true"><i
+                        data-lucide="grip"></i>Cruceta</button>
+                <button type="button" class="seg__btn" data-mode="joy" aria-pressed="false"><i
+                        data-lucide="move"></i>Joystick</button>
+            </div>
+
+            <div class="stage">
+                <section id="pad" class="pad" aria-label="Controles de movimiento">
+                    <button type="button" class="key key--forward" data-cmd="F" aria-label="Adelante"><i
+                            data-lucide="arrow-up"></i></button>
+                    <button type="button" class="key key--side" data-cmd="L" aria-label="Izquierda"><i
+                            data-lucide="arrow-left"></i></button>
+                    <span class="pad__hub" aria-hidden="true"><i data-lucide="cog"></i></span>
+                    <button type="button" class="key key--side" data-cmd="R" aria-label="Derecha"><i
+                            data-lucide="arrow-right"></i></button>
+                    <button type="button" class="key key--back" data-cmd="B" aria-label="Atrás"><i
+                            data-lucide="arrow-down"></i></button>
+                </section>
+
+                <div id="joystick" class="joy" hidden aria-label="Joystick virtual">
+                    <div id="joy-knob" class="joy__knob"></div>
+                </div>
+            </div>
+
+            <label class="hold">
+                <input type="checkbox" id="hold-mode" checked>
+                Mover solo mientras mantengo presionado
+            </label>
+
+            <section class="speed">
+                <div class="speed__top">
+                    <label for="speed"><i data-lucide="gauge"></i><span class="hide-sm">Velocidad: </span><strong
+                            id="vel-label">50%</strong></label>
+                    <div class="presets">
+                        <button type="button" class="chip" data-speed="0.3">Lento</button>
+                        <button type="button" class="chip" data-speed="0.6">Medio</button>
+                        <button type="button" class="chip" data-speed="1">Rápido</button>
+                    </div>
+                </div>
+                <input id="speed" type="range" min="0.1" max="1" step="0.1" value="0.5">
+            </section>
+
+            <button id="panic-btn" class="panic" type="button"><i data-lucide="octagon-x"></i>¡PARAR TODO!</button>
+
+            <div class="actions">
+                <button id="clear-log-btn" class="btn btn--ghost" type="button"><i
+                        data-lucide="eraser"></i><span>Limpiar registro</span></button>
+            </div>
+
+            <div id="log" class="log" aria-live="polite"></div>
+        </div>
+
+        <!-- ===== Pestaña: Marcador ===== -->
+        <div id="tab-score" class="tabpanel" hidden>
+            <div id="timer" class="timer" aria-live="off">01:00</div>
+            <div class="timer-controls">
+                <select id="timer-preset" aria-label="Duración de la ronda">
+                    <option value="30">0:30</option>
+                    <option value="60" selected>1:00</option>
+                    <option value="120">2:00</option>
+                    <option value="180">3:00</option>
+                </select>
+                <button id="timer-toggle" class="btn btn--primary" type="button"><i
+                        data-lucide="play"></i><span>Iniciar</span></button>
+                <button id="timer-reset" class="btn btn--ghost" type="button" aria-label="Reiniciar"><i
+                        data-lucide="rotate-ccw"></i></button>
+            </div>
+            <p class="hint">Al llegar a 0 suena un aviso y el sumobot recibe STOP.</p>
+
+            <div class="teams">
+                <div class="team">
+                    <input class="team__name" value="Patrulla 1" maxlength="14" aria-label="Nombre del equipo 1">
+                    <div class="team__score" id="score-0">0</div>
+                    <div class="team__btns">
+                        <button type="button" class="chip" data-team="0" data-delta="-1" aria-label="Restar punto"><i
+                                data-lucide="minus"></i></button>
+                        <button type="button" class="chip chip--add" data-team="0" data-delta="1"
+                            aria-label="Sumar punto"><i data-lucide="plus"></i></button>
+                    </div>
+                </div>
+                <div class="team">
+                    <input class="team__name" value="Patrulla 2" maxlength="14" aria-label="Nombre del equipo 2">
+                    <div class="team__score" id="score-1">0</div>
+                    <div class="team__btns">
+                        <button type="button" class="chip" data-team="1" data-delta="-1" aria-label="Restar punto"><i
+                                data-lucide="minus"></i></button>
+                        <button type="button" class="chip chip--add" data-team="1" data-delta="1"
+                            aria-label="Sumar punto"><i data-lucide="plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Partículas flotantes al enviar una orden -->
+        <div id="particles" class="particles" aria-hidden="true"></div>
+    </main>
+
+    <footer class="footer">
+        <img class="logo logo--small" src="img/canapas.png" alt="CANAPAS 2026">
+        <p class="footer__slogan">Reconstruimos el mundo, pieza por pieza.</p>
+        <img class="logo logo--small" src="img/agyscr.png" alt="Guías y Scouts de Costa Rica">
+    </footer>
+
+    <!-- Firma: vuelve a la web principal -->
+    <a class="signature" href="https://josmrpy.github.io" aria-label="Ir a josmrpy.github.io">
+        <img src="img/logo.svg" alt="josmrpy">
+    </a>
+
+    <!-- Lucide (versión fija) -->
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

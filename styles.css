@@ -1,0 +1,633 @@
+/* ==========================================================
+   Control del Sumobot · PionaraLABS
+   Paleta y tipografía según la guía de diseño del stand
+   ========================================================== */
+
+:root {
+    /* Núcleo del logo */
+    --marino: #293E5E;
+    --amarillo: #FEC948;
+    --celeste: #38B6FF;
+    --blanco: #FFFFFF;
+
+    /* Apoyo (R.U.R.) */
+    --hormigon: #161B22;   /* en lugar de negro puro */
+    --acero: #5A7394;
+    --cobre: #E07A2F;
+    --rojo: #E5484D;
+    --niebla: #E1E4F1;
+
+    /* Excepción semáforo */
+    --semaforo-verde: #2EC27E;
+
+    /* Tipografía: Outfit (logo) y Avenir (textos). Si Avenir no está
+       instalada, cae a fuentes parecidas hasta que se confirme la sustitución. */
+    --font-titulo: 'Outfit', 'Avenir Next', 'Avenir', system-ui, sans-serif;
+    --font-texto: 'Avenir', 'Avenir Next', 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 1.25rem 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    font-family: var(--font-texto);
+    color: var(--marino);
+    background-color: var(--blanco);
+    /* Patrón de hexágonos sutil en Gris niebla */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23E1E4F1' stroke-width='2'/%3E%3Cpath d='M28 0L28 -34M0 84L28 100L56 84' fill='none' stroke='%23E1E4F1' stroke-width='2'/%3E%3C/svg%3E");
+    touch-action: manipulation;
+}
+
+i[data-lucide],
+svg.lucide {
+    flex-shrink: 0;
+}
+
+/* ---------- Tarjeta principal ---------- */
+
+.card {
+    position: relative;
+    width: 100%;
+    max-width: 28rem;
+    padding: 0 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    background: var(--blanco);
+    border: 3px solid var(--marino);
+    border-radius: 22px;
+    box-shadow: 6px 6px 0 var(--marino);
+    overflow: hidden;
+}
+
+/* Cinta de precaución: amarillo y Hormigón */
+.tape {
+    height: 14px;
+    margin: 0 -1.25rem;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--amarillo) 0 14px,
+        var(--hormigon) 14px 28px
+    );
+}
+
+/* ---------- Encabezado ---------- */
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header h1 {
+    margin: 0;
+    font-family: var(--font-titulo);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--marino);
+}
+
+/* Logos */
+.logo {
+    display: block;
+    flex-shrink: 0;
+    width: auto;
+    object-fit: contain;
+}
+
+.logo--main  { height: 3.5rem; max-width: 7rem; }
+.logo--small { height: 3rem;   max-width: 5rem; }
+
+/* ---------- Luz virtual y estado ---------- */
+
+.monitor {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    background: var(--niebla);
+    border-radius: 16px;
+}
+
+.led {
+    --led: var(--hormigon);
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    border: 4px solid var(--marino);
+    background: var(--led);
+    box-shadow: 0 0 0 0 transparent;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.led[data-state="forward"] { --led: var(--semaforo-verde); box-shadow: 0 0 24px var(--led); }
+.led[data-state="back"]    { --led: var(--rojo);           box-shadow: 0 0 24px var(--led); }
+.led[data-state="turn"]    { --led: var(--celeste);        box-shadow: 0 0 24px var(--led); }
+.led[data-state="stop"]    { --led: var(--amarillo);       box-shadow: 0 0 24px var(--led); }
+
+.status {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 800;
+    color: var(--marino);
+}
+
+.status svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.status--off svg { color: var(--rojo); }
+.status--on svg  { color: var(--marino); }
+
+.last-cmd {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--acero);
+}
+
+/* ---------- Cruceta ---------- */
+
+.pad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+        ". up ."
+        "left stop right"
+        ". down .";
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 19rem;
+    margin: 0 auto;
+}
+
+.key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    aspect-ratio: 1;
+    min-height: 4.5rem;
+    padding: 0;
+    font-family: var(--font-titulo);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--hormigon);
+    border: 3px solid var(--marino);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--marino);
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.key svg {
+    width: 2.2rem;
+    height: 2.2rem;
+    stroke-width: 3;
+}
+
+.key:active,
+.key.is-pressed {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--marino);
+}
+
+.key--forward { grid-area: up;    background: var(--amarillo); }
+.key--side    { background: var(--celeste); }
+.key--side[data-cmd="L"] { grid-area: left; }
+.key--side[data-cmd="R"] { grid-area: right; }
+.key--back    { grid-area: down;  background: var(--celeste); }
+.key--stop    { grid-area: stop;  background: var(--rojo); }
+
+/* ---------- Velocidad ---------- */
+
+.speed {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.speed label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+}
+
+.speed label svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--acero);
+}
+
+input[type="range"] {
+    --pct: 44%;
+    width: 100%;
+    height: 1.75rem;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.7rem;
+    border-radius: 999px;
+    border: 2px solid var(--marino);
+    background: linear-gradient(to right, var(--celeste) var(--pct), var(--niebla) var(--pct));
+}
+
+input[type="range"]::-moz-range-track {
+    height: 0.7rem;
+    border-radius: 999px;
+    border: 2px solid var(--marino);
+    background: linear-gradient(to right, var(--celeste) var(--pct), var(--niebla) var(--pct));
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-top: -0.55rem;
+    border-radius: 50%;
+    border: 3px solid var(--marino);
+    background: var(--amarillo);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    border: 3px solid var(--marino);
+    background: var(--amarillo);
+}
+
+/* ---------- Botones de acción ---------- */
+
+.actions {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.75rem 0.5rem;
+    font-family: var(--font-texto);
+    font-size: 0.95rem;
+    font-weight: 800;
+    border: 3px solid var(--marino);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.08s, background-color 0.15s;
+}
+
+.btn svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn--primary {
+    background: var(--marino);
+    color: var(--blanco);
+}
+
+.btn--primary:hover {
+    background: var(--hormigon);
+}
+
+.btn--ghost {
+    background: var(--blanco);
+    color: var(--marino);
+}
+
+.btn--ghost:hover {
+    background: var(--niebla);
+}
+
+/* ---------- Registro ---------- */
+
+.log {
+    height: 10rem;
+    padding: 0.75rem 0.9rem;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--niebla);
+    background: var(--hormigon);
+    border-radius: 14px;
+}
+
+.log p {
+    margin: 0;
+}
+
+.log__line--info    { color: var(--niebla); }
+.log__line--ok      { color: var(--celeste); }
+.log__line--warn    { color: var(--amarillo); }
+.log__line--error   { color: var(--rojo); }
+.log__line--forward { color: var(--semaforo-verde); }
+.log__line--back    { color: var(--rojo); }
+.log__line--turn    { color: var(--celeste); }
+.log__line--stop    { color: var(--amarillo); }
+
+/* ---------- Partículas ---------- */
+
+.particles {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    pointer-events: none;
+}
+
+.particle svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 3.5;
+}
+
+/* ---------- Pie ---------- */
+
+.footer {
+    width: 100%;
+    max-width: 28rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.footer__slogan {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    font-family: var(--font-titulo);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--marino);
+}
+
+/* ---------- Pestañas, modos y nuevos controles ---------- */
+
+.header { justify-content: space-between; }
+.header h1 { flex: 1; }
+
+.icon-btn {
+    display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0;
+    color: var(--marino); background: var(--blanco);
+    border: 3px solid var(--marino); border-radius: 12px; cursor: pointer;
+}
+.icon-btn { padding: 0; line-height: 0; }
+.icon-btn svg { width: 1.3rem; height: 1.3rem; }
+.icon-btn[aria-pressed="true"] { background: var(--amarillo); color: var(--hormigon); }
+
+.tabs { display: flex; gap: 0.5rem; }
+.tab {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    padding: 0.55rem; font: 800 0.95rem var(--font-texto); color: var(--marino);
+    background: var(--niebla); border: 3px solid transparent; border-radius: 12px; cursor: pointer;
+}
+.tab.is-active { background: var(--blanco); border-color: var(--marino); }
+.tab svg, .seg__btn svg, .chip svg { width: 1.1rem; height: 1.1rem; }
+
+.tabpanel { display: flex; flex-direction: column; gap: 1.25rem; }
+.tabpanel[hidden], .joy[hidden], .pad[hidden] { display: none; }
+
+.seg { display: flex; border: 3px solid var(--marino); border-radius: 14px; overflow: hidden; }
+.seg__btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    padding: 0.55rem; font: 800 0.9rem var(--font-texto); color: var(--marino);
+    background: var(--blanco); border: 0; cursor: pointer;
+}
+.seg__btn.is-active { background: var(--marino); color: var(--blanco); }
+
+.pad__hub { grid-area: stop; display: grid; place-items: center; color: var(--niebla); }
+.pad__hub svg { width: 2.6rem; height: 2.6rem; }
+.key { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+.joy {
+    position: relative; width: min(15rem, 70vw); aspect-ratio: 1; margin: 0 auto;
+    border: 4px solid var(--marino); border-radius: 50%; background: var(--niebla);
+    touch-action: none; user-select: none;
+}
+.joy__knob {
+    position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--amarillo); border: 4px solid var(--marino);
+    transform: translate(-50%, -50%); pointer-events: none;
+}
+
+.hold { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.9rem; }
+.hold input { width: 1.2rem; height: 1.2rem; accent-color: var(--marino); }
+
+.presets { display: flex; gap: 0.5rem; }
+.chip {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+    padding: 0.5rem; font: 800 0.9rem var(--font-texto); color: var(--marino);
+    background: var(--blanco); border: 3px solid var(--marino); border-radius: 12px; cursor: pointer;
+}
+.chip:active { background: var(--niebla); }
+.chip--add { background: var(--celeste); color: var(--hormigon); }
+
+.panic {
+    display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%;
+    padding: 0.9rem; font: 800 1.15rem var(--font-titulo); color: var(--hormigon);
+    background: var(--rojo); border: 3px solid var(--marino); border-radius: 16px;
+    box-shadow: 0 5px 0 var(--marino); cursor: pointer;
+}
+.panic svg { width: 1.6rem; height: 1.6rem; stroke-width: 3; }
+.panic:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--marino); }
+
+.timer {
+    text-align: center; font: 800 4.5rem/1 var(--font-titulo); color: var(--marino);
+    padding: 0.75rem; background: var(--niebla); border-radius: 16px; font-variant-numeric: tabular-nums;
+}
+.timer.is-done { background: var(--rojo); color: var(--hormigon); }
+.timer-controls { display: flex; gap: 0.6rem; }
+.timer-controls select {
+    padding: 0 0.6rem; font: 800 0.95rem var(--font-texto); color: var(--marino);
+    background: var(--blanco); border: 3px solid var(--marino); border-radius: 14px;
+}
+.timer-controls .btn--ghost { flex: 0 0 3.2rem; }
+.hint { margin: -0.5rem 0 0; font-size: 0.85rem; color: var(--acero); text-align: center; }
+
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.team { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border: 3px solid var(--marino); border-radius: 16px; }
+.team__name {
+    width: 100%; text-align: center; font: 800 1rem var(--font-texto); color: var(--marino);
+    border: 0; border-bottom: 2px solid var(--niebla); background: transparent;
+}
+.team__score { text-align: center; font: 800 3.5rem/1 var(--font-titulo); font-variant-numeric: tabular-nums; }
+.team__btns { display: flex; gap: 0.4rem; }
+
+/* Modo presentación */
+.present .card { max-width: 38rem; }
+.present .log, .present .actions, .present .footer, .present .tabs, .present .hold, .present .last-cmd { display: none; }
+.present .key { min-height: 6.5rem; }
+.present .pad { max-width: 26rem; }
+.present .timer { font-size: 7rem; }
+
+/* ---------- Firma (esquina inferior izquierda) ---------- */
+
+.signature {
+    position: fixed;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 100;
+    display: block;
+    background: transparent;
+    opacity: 0.65;
+    transition: opacity 0.15s, transform 0.15s;
+}
+
+.signature img {
+    display: block;
+    height: 1.75rem;
+    width: auto;
+}
+
+.signature:hover,
+.signature:focus-visible {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* ---------- Accesibilidad ---------- */
+
+:focus-visible {
+    outline: 3px solid var(--celeste);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .header h1 { font-size: 1.45rem; }
+    .logo--main { height: 3rem; }
+}
+
+
+/* ==========================================================
+   Ajustes generales nuevos
+   ========================================================== */
+
+.hold[hidden] { display: none; }
+.btn--sm { flex: 0 0 auto; padding: 0.55rem 0.8rem; }
+.monitor > div:nth-child(2) { flex: 1; min-width: 0; }
+.stage { display: grid; place-items: center; }
+.speed__top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.speed__top .presets { flex: 0 0 auto; }
+
+/* ==========================================================
+   Celular (vertical): todo el control cabe en una sola pantalla
+   ========================================================== */
+
+@media (max-width: 520px) {
+    html { height: 100%; }
+    body { height: 100vh; height: 100dvh; padding: 0.5rem; gap: 0.4rem; }
+
+    .card {
+        flex: 1; min-height: 0; gap: 0.4rem; padding: 0 0.7rem 0.6rem;
+        border-radius: 16px; box-shadow: 4px 4px 0 var(--marino);
+    }
+    .tape { height: 8px; margin: 0 -0.7rem; }
+
+    .header { gap: 0.6rem; }
+    .header h1 { font-size: 1.15rem; }
+    .logo--main { height: 2.1rem; max-width: 5.5rem; }
+    .icon-btn { width: 2.1rem; height: 2.1rem; border-width: 2px; }
+
+    .monitor { padding: 0.35rem 0.6rem; gap: 0.6rem; border-radius: 12px; }
+    .led { width: 2.4rem; height: 2.4rem; border-width: 3px; }
+    .status { font-size: 0.85rem; }
+    .last-cmd { margin: 0; font-size: 0.75rem; }
+    .monitor .btn { padding: 0.5rem; }
+    .monitor .btn span { display: none; }
+
+    .tab { padding: 0.35rem; font-size: 0.85rem; border-width: 2px; }
+    .tabpanel { gap: 0.4rem; }
+    #tab-control { flex: 1; min-height: 0; }
+    .seg { border-width: 2px; border-radius: 12px; }
+    .seg__btn { padding: 0.35rem; font-size: 0.8rem; }
+    .hold { font-size: 0.8rem; gap: 0.4rem; }
+
+    /* El escenario ocupa el alto que sobra y la cruceta/joystick se ajusta a él */
+    .stage { flex: 1; min-height: 6rem; container-type: size; }
+    .pad, .joy {
+        --s: min(100cqw, 100cqh, 19rem);
+        width: var(--s); height: var(--s); max-width: none; margin: 0;
+    }
+    .pad { grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+    .key { aspect-ratio: auto; min-height: 0; border-width: 2px; border-radius: 14px; box-shadow: 0 3px 0 var(--marino); }
+    .key:active, .key.is-pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--marino); }
+    .key svg { width: 1.9rem; height: 1.9rem; }
+    .pad__hub svg { width: 1.8rem; height: 1.8rem; }
+    .joy { border-width: 3px; }
+
+    .speed { gap: 0.3rem; }
+    .speed__top { gap: 0.4rem; }
+    .hide-sm { display: none; }
+    .chip { padding: 0.35rem 0.55rem; font-size: 0.8rem; border-width: 2px; border-radius: 10px; }
+    input[type="range"] { height: 1.4rem; }
+
+    .panic { padding: 0.55rem; font-size: 1rem; border-width: 2px; border-radius: 14px; box-shadow: 0 3px 0 var(--marino); }
+    .panic svg { width: 1.3rem; height: 1.3rem; }
+
+    /* En el celular el registro se oculta para que quepa todo */
+    .actions, .log { display: none; }
+
+    /* Marcador */
+    .timer { font-size: 3.2rem; padding: 0.4rem; }
+    .timer-controls .btn { padding: 0.55rem; }
+    .team { padding: 0.5rem; gap: 0.35rem; border-width: 2px; }
+    .team__score { font-size: 2.5rem; }
+
+    /* Pie: deja libre la esquina de la firma */
+    .footer { padding-left: 3.25rem; gap: 0.4rem; }
+    .logo--small { height: 1.6rem; max-width: 3.2rem; }
+    .footer__slogan { font-size: 0.65rem; line-height: 1.15; }
+
+    /* Modo presentación en celular */
+    .present .key { min-height: 0; }
+    .present .pad { max-width: none; }
+    .present .timer { font-size: 4.5rem; }
+}
